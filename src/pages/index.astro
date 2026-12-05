@@ -4,7 +4,10 @@ import PromptCard from '@components/PromptCard.astro'
 import { getCollection } from 'astro:content'
 import { categories } from '@src/constants.ts'
 
-const prompts = await getCollection('prompt')
+// Newest first, then by title.
+const prompts = (await getCollection('prompt')).sort(
+	(a, b) => b.data.dateAdded.localeCompare(a.data.dateAdded) || a.data.title.localeCompare(b.data.title),
+)
 
 function promptsCountInCategory(categorySlug: string) {
 	return prompts.filter((prompt) => {

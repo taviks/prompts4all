@@ -17,9 +17,12 @@
 
 			if (user?.reactions?.[promptReactionTypes.like]?.length) {
 				const prompts = await loadPrompts()
-				usersLikedPrompts = user.reactions?.[promptReactionTypes.like].map((promptId) => {
-					return prompts.find((prompt) => prompt.data.id === promptId)
-				})
+				usersLikedPrompts = user.reactions?.[promptReactionTypes.like]
+					.map((promptId) => {
+						return prompts.find((prompt) => prompt.data.id === promptId)
+					})
+					// A liked prompt can be removed from the site later.
+					.filter(Boolean)
 			}
 		}
 

@@ -1,0 +1,7 @@
+# Prompts that were removed because another prompt does the same work.
+/prompt/python-interpreter_1 /prompt/python-interpreter/ 301
+/prompt/python-interpreter_1/ /prompt/python-interpreter/ 301
+/prompt/midjourney-prompt-generator-2 /prompt/midjourney-prompt-generator/ 301
+/prompt/midjourney-prompt-generator-2/ /prompt/midjourney-prompt-generator/ 301
+/prompt/quicksilver-os-gpt3-5-friendly /prompt/quicksilver-os/ 301
+/prompt/quicksilver-os-gpt3-5-friendly/ /prompt/quicksilver-os/ 301
