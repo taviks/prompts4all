@@ -22,6 +22,12 @@ export const categories = [
 			'Use “Workflow” prompts when you want the AI to do a complete piece of work with a clear method and a defined result, such as a code review, a test plan, or a fact check. Each prompt gives the AI the steps to follow, the rules to keep, and the format of the result. Replace the parts in {braces} with your own details. These prompts work in a chat and as instructions for a coding agent.',
 	},
 	{
+		slug: 'agent-audit',
+		label: 'Agent Audit',
+		overview:
+			'Use “Agent Audit” prompts to examine the setup and the work of a coding agent: its instruction files, skills, tools, permissions, checks, sessions, and cost. Run a prompt in the agent, in the repository that you want to examine. Each audit reports what it found, with evidence, before it changes anything.',
+	},
+	{
 		slug: 'meta',
 		label: 'Meta',
 		overview: `Use "Meta" prompts when you want to instruct the AI on how to structure or present its responses, or to modify its behavior during the conversation. These prompts are ideal for situations where you need the AI to organize information in a specific format, such as tables or lists, or to reset its memory for a fresh start. Utilize these prompts to enhance the utility and effectiveness of the AI's output, ensuring that the information provided aligns with your requirements and preferences.`,
