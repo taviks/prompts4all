@@ -35,7 +35,7 @@
 			document.activeElement.blur()
 		}
 
-		return fetch(`/api/auth-alpha?email=${email}`, {
+		return fetch(`/api/auth-alpha?email=${encodeURIComponent(email)}`, {
 			method: 'POST',
 		}).then((resp) => {
 			isLoading = false
@@ -56,7 +56,7 @@
 
 		isLoading = true
 
-		return fetch(`/api/auth-omega?code=${code}&email=${email}`, {
+		return fetch(`/api/auth-omega?code=${encodeURIComponent(code)}&email=${encodeURIComponent(email)}`, {
 			method: 'POST',
 		}).then((resp) => {
 			if (!resp.ok) {

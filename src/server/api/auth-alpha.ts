@@ -1,17 +1,21 @@
-import { customAlphabet } from 'nanoid'
-import { kvKeyPrefix } from '../../constants'
 import {
-	authCodeKey,
 	authCodeValidInMinutes,
+	emailKeyFor,
+	getAuthCode,
 	recordAuthEmailSent,
+	saveAuthCode,
 	wasAuthEmailSentRecently,
 } from '../auth-codes'
 import { sendAuthCode } from '../email'
 import type { Handler } from '../router'
 import * as utils from '../utils'
 
-const nanoid = customAlphabet('abcdefghijklmnopqrstuvwxyz', 13)
-
+/**
+ * Sign-in step 1: sends a code to the email address.
+ *
+ * This step does not look at accounts and does not make one. The reply is thus the same for an address
+ * with an account and an address without one. The account is made in step 2 (`auth-omega`).
+ */
 export const requestAuthCode: Handler = async (request, env) => {
 	const { searchParams } = new URL(request.url)
 	const email = searchParams.get('email')
@@ -20,7 +24,8 @@ export const requestAuthCode: Handler = async (request, env) => {
 		return utils.returnErrorIfMissingRequiredParams()
 	}
 
-	if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+	// 254 characters is the longest address that mail servers accept.
+	if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
 		return utils.returnError(422, { message: 'That is not an email address.' })
 	}
 
@@ -28,63 +33,27 @@ export const requestAuthCode: Handler = async (request, env) => {
 		return utils.returnTooManyRequests()
 	}
 
-	/*
-	Step 1. Check for existing user
-		- If user exists, do not create a new one.
-		- If user does NOT exist, create a new one.
-	*/
+	const emailKey = await emailKeyFor(email)
 
-	let userId: string
-
-	const maybeExistingUserId = await env.UserIdsByEmail.get(kvKeyPrefix.UserIdsByEmail + email)
-
-	if (maybeExistingUserId) {
-		userId = maybeExistingUserId
-	} else {
-		userId = nanoid()
-
-		await env.Users.put(
-			kvKeyPrefix.Users + userId,
-			JSON.stringify({
-				id: userId,
-				email: email,
-				createdAt: Date.now(),
-			}),
-		)
-
-		await env.UserIdsByEmail.put(kvKeyPrefix.UserIdsByEmail + email, userId)
-	}
-
-	// One sign-in email per account per minute, so that this endpoint cannot be used to flood a mailbox.
-	if (await wasAuthEmailSentRecently(env, userId)) {
+	// One sign-in email per address per minute, so that this endpoint cannot be used to flood a mailbox.
+	if (await wasAuthEmailSentRecently(env, emailKey)) {
 		return utils.returnTooManyRequests()
 	}
 
 	/*
-	2. Create auth code and save it to KV store
+	1. Create the code and save it
 
-	Note: If an existing auth code exists for this user, this will update its TTL value (it will not recreate it).
+	Note: If a code for this address is still valid, it is used again and stays valid for longer.
 			The thinking here is that it's a preferrable UX, since this ensures that even old auth codes that are still
 			valid and have not yet been used will still work.
 	*/
 
-	let maybeExistingUserAuthCode: string | null = null
-	if (maybeExistingUserId) {
-		maybeExistingUserAuthCode = await env.AuthCodesByUserId.get(authCodeKey(maybeExistingUserId))
-	}
+	const authCode = (await getAuthCode(env, emailKey)) || utils.getSecureRandomInt(100000, 999999).toString()
 
-	const authCode = maybeExistingUserAuthCode || utils.getSecureRandomInt(100000, 999999).toString()
-
-	await env.AuthCodesByUserId.put(
-		authCodeKey(userId),
-		// Note: If we need to store any info about this, maybe the meta feature is the best for it?
-		authCode,
-		// Note: `expirationTtl` is in seconds.
-		{ expirationTtl: authCodeValidInMinutes * 60 },
-	)
+	await saveAuthCode(env, emailKey, authCode)
 
 	/*
-	3. Send email with auth code
+	2. Send email with auth code
 	*/
 
 	if (utils.isLocal(request)) {
@@ -99,11 +68,7 @@ export const requestAuthCode: Handler = async (request, env) => {
 		}
 	}
 
-	await recordAuthEmailSent(env, userId)
-
-	/*
-	Return successful response
-	*/
+	await recordAuthEmailSent(env, emailKey)
 
 	return new Response(JSON.stringify({ status: 'success', message: `Sent auth email` }), {
 		status: 200,

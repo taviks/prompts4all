@@ -1,5 +1,6 @@
 import { kvKeyPrefix } from '../../constants'
 import type { Handler } from '../router'
+import { getAuthSession } from '../sessions'
 import * as utils from '../utils'
 
 type PromptMetadata = { reactions?: Record<string, number> }
@@ -13,7 +14,7 @@ export const handlePromptReaction: Handler = async (request, env) => {
 		return utils.returnErrorIfMissingRequiredParams()
 	}
 
-	const session = utils.getAuthSession(request)
+	const session = await getAuthSession(request, env)
 	if (!session) return utils.returnNotSignedIn()
 
 	const { userId } = session

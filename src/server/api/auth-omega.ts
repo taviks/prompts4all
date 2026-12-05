@@ -1,8 +1,14 @@
 import { kvKeyPrefix } from '../../constants'
-import { authCodeKey, clearAuthCode, recordWrongAuthCode } from '../auth-codes'
+import { clearAuthCode, emailKeyFor, getAuthCode, recordWrongAuthCode } from '../auth-codes'
 import type { Handler } from '../router'
+import { createSession } from '../sessions'
+import { createUser, findUserIdByEmail } from '../users'
 import * as utils from '../utils'
 
+/**
+ * Sign-in step 2: checks the code from the email. If it is correct, the visitor is signed in.
+ * A visitor without an account gets one here, because the address is now confirmed.
+ */
 export const verifyAuthCode: Handler = async (request, env, ctx) => {
 	const { searchParams } = new URL(request.url)
 
@@ -20,84 +26,58 @@ export const verifyAuthCode: Handler = async (request, env, ctx) => {
 	const timestamp = Date.now()
 
 	/*
-	1. Check for existence of auth code stored by the user's ID.
+	1. Check the code that was sent to this email address.
 	*/
 
-	const userId = await env.UserIdsByEmail.get(kvKeyPrefix.UserIdsByEmail + email)
+	const emailKey = await emailKeyFor(email)
+	const expectedAuthCode = await getAuthCode(env, emailKey)
 
-	const maybeAuthCodeFromUserId = userId ? await env.AuthCodesByUserId.get(authCodeKey(userId)) : null
-
-	if (!userId || !maybeAuthCodeFromUserId) {
+	if (!expectedAuthCode) {
 		return utils.returnError(405, { message: 'Code not found.' })
 	}
 
-	/*
-	2. Ensure that the auth code is correct.
-	*/
-
-	if (authCode !== maybeAuthCodeFromUserId) {
+	if (authCode !== expectedAuthCode) {
 		// A code stops working after a few wrong tries, so that it cannot be guessed.
-		await recordWrongAuthCode(env, userId)
+		await recordWrongAuthCode(env, emailKey)
 		return utils.returnError(405, { message: 'No match.' })
 	}
 
 	/*
-	3. Delete the code to ensure it cannot be used again.
-	- This happens in the background, since we don't need this to block the response.
+	2. Delete the code to ensure it cannot be used again.
 	*/
 
-	ctx.waitUntil(clearAuthCode(env, userId))
+	await clearAuthCode(env, emailKey)
 
 	/*
-	4. Get the user's KV entry and update as needed
+	3. Find the account, or make it.
 	*/
 
-	const userJson = await env.Users.get(kvKeyPrefix.Users + userId)
-	const user = userJson ? JSON.parse(userJson) : {}
+	let userId = await findUserIdByEmail(env, email)
 
-	// update user
-	ctx.waitUntil(
-		env.Users.put(
-			kvKeyPrefix.Users + userId,
-			JSON.stringify({
-				lastAuthenticatedAt: timestamp,
-				...user,
-			}),
-		),
-	)
+	if (userId) {
+		const userJson = await env.Users.get(kvKeyPrefix.Users + userId)
+		const user = userJson ? JSON.parse(userJson) : {}
+
+		// In the background, since we don't need this to block the response.
+		ctx.waitUntil(
+			env.Users.put(
+				kvKeyPrefix.Users + userId,
+				JSON.stringify({
+					lastAuthenticatedAt: timestamp,
+					...user,
+				}),
+			),
+		)
+	} else {
+		userId = await createUser(env, email, timestamp)
+	}
 
 	/*
-	5. Create an entry in the Session store (in the background, no need to wait for this)
+	4. Start the session and return its cookie
 	*/
 
-	const authSessionString = JSON.stringify({
-		userId: userId,
-		createdAt: timestamp,
-	} satisfies utils.AuthSession)
-
-	ctx.waitUntil(env.AuthSessionsByUserId.put(kvKeyPrefix.AuthSessionsByUserId + userId, authSessionString))
-
-	/*
-	6. Create cookies and return the response
-	*/
-
-	const date10YearsFromNow = new Date(new Date().setFullYear(new Date().getFullYear() + 10))
-
-	// Note: For CF Workers to set/delete multiple cookies, they have to be appended manually
-	const headers = new Headers()
-
-	headers.append(
-		'Set-Cookie',
-		`${utils.authSessionCookieName}=${authSessionString}; Expires=${date10YearsFromNow.toUTCString()}; SameSite=None; Secure; Path=/; HttpOnly;`,
-	)
-
-	return new Response(
-		JSON.stringify({
-			message: 'Success.',
-		}),
-		{
-			headers,
-			status: 200,
-		},
-	)
+	return new Response(JSON.stringify({ message: 'Success.' }), {
+		headers: { 'Set-Cookie': await createSession(env, userId) },
+		status: 200,
+	})
 }

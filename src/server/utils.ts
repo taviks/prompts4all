@@ -1,22 +1,3 @@
-import { parseCookie } from 'cookie'
-
-export type AuthSession = { userId: string; createdAt: number }
-
-export const authSessionCookieName = 'prompts4all_authSession'
-
-export function getAuthSession(request: Request): AuthSession | undefined {
-	const cookies = parseCookie(request.headers.get('cookie') || '')
-	const value = cookies[authSessionCookieName]
-	if (!value) return undefined
-
-	try {
-		const session = JSON.parse(value)
-		return typeof session?.userId === 'string' ? session : undefined
-	} catch {
-		return undefined
-	}
-}
-
 export function isLocal(request: Request) {
 	const { hostname } = new URL(request.url)
 	return hostname === '127.0.0.1' || hostname === 'localhost'
@@ -60,4 +41,10 @@ export function getSecureRandomInt(min: number, max: number): number {
 		crypto.getRandomValues(buffer)
 	} while (buffer[0] >= limit)
 	return min + (buffer[0] % range)
+}
+
+/** The SHA-256 hash of the text, as 64 hexadecimal characters. */
+export async function sha256Hex(text: string): Promise<string> {
+	const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+	return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }

@@ -1,4 +1,4 @@
-import { kvKeyPrefix } from '../constants'
+import { sha256Hex } from './utils'
 
 /** How long a sign-in code works. */
 export const authCodeValidInMinutes = 15
@@ -6,44 +6,61 @@ export const authCodeValidInMinutes = 15
 /** After this many wrong codes the code stops working and the visitor must request a new one. */
 export const maxWrongCodeAttempts = 5
 
-/** At most one sign-in email per account in this many seconds (60 is the shortest KV expiry). */
+/** At most one sign-in email per address in this many seconds (60 is the shortest KV expiry). */
 const secondsBetweenAuthEmails = 60
 
-// These records are in the AuthCodesByUserId store, next to the codes.
-const wrongAttemptsKey = (userId: string) => 'authCodeWrongAttempts_' + userId
-const emailSentKey = (userId: string) => 'authCodeEmailSent_' + userId
+/*
+Sign-in codes are stored by email address, not by account, because a new visitor has no account
+until the code is confirmed. The key holds a hash of the address in lower case.
 
-export const authCodeKey = (userId: string) => kvKeyPrefix.AuthCodesByUserId + userId
+These records are in the AuthCodesByUserId store (the name is from the time when codes were stored by account).
+*/
 
-export async function wasAuthEmailSentRecently(env: Env, userId: string) {
-	return (await env.AuthCodesByUserId.get(emailSentKey(userId))) !== null
+export type EmailKey = string & { readonly __emailKey: unique symbol }
+
+export async function emailKeyFor(email: string): Promise<EmailKey> {
+	return (await sha256Hex(email.toLowerCase())) as EmailKey
 }
 
-export function recordAuthEmailSent(env: Env, userId: string) {
-	return env.AuthCodesByUserId.put(emailSentKey(userId), '1', { expirationTtl: secondsBetweenAuthEmails })
+const codeKey = (emailKey: EmailKey) => 'authCodeByEmail_' + emailKey
+const wrongAttemptsKey = (emailKey: EmailKey) => 'authCodeWrongAttempts_' + emailKey
+const emailSentKey = (emailKey: EmailKey) => 'authCodeEmailSent_' + emailKey
+
+export function getAuthCode(env: Env, emailKey: EmailKey) {
+	return env.AuthCodesByUserId.get(codeKey(emailKey))
+}
+
+/** Saves the code. If the same code is saved again, this only makes it valid for longer. */
+export function saveAuthCode(env: Env, emailKey: EmailKey, authCode: string) {
+	return env.AuthCodesByUserId.put(codeKey(emailKey), authCode, { expirationTtl: authCodeValidInMinutes * 60 })
+}
+
+export async function wasAuthEmailSentRecently(env: Env, emailKey: EmailKey) {
+	return (await env.AuthCodesByUserId.get(emailSentKey(emailKey))) !== null
+}
+
+export function recordAuthEmailSent(env: Env, emailKey: EmailKey) {
+	return env.AuthCodesByUserId.put(emailSentKey(emailKey), '1', { expirationTtl: secondsBetweenAuthEmails })
 }
 
 /**
  * Counts one wrong code. When the limit is reached, the code is deleted.
  */
-export async function recordWrongAuthCode(env: Env, userId: string) {
-	const attempts = Number((await env.AuthCodesByUserId.get(wrongAttemptsKey(userId))) ?? 0) + 1
+export async function recordWrongAuthCode(env: Env, emailKey: EmailKey) {
+	const attempts = Number((await env.AuthCodesByUserId.get(wrongAttemptsKey(emailKey))) ?? 0) + 1
 
 	if (attempts >= maxWrongCodeAttempts) {
-		await Promise.all([
-			env.AuthCodesByUserId.delete(authCodeKey(userId)),
-			env.AuthCodesByUserId.delete(wrongAttemptsKey(userId)),
-		])
+		await clearAuthCode(env, emailKey)
 	} else {
-		await env.AuthCodesByUserId.put(wrongAttemptsKey(userId), String(attempts), {
+		await env.AuthCodesByUserId.put(wrongAttemptsKey(emailKey), String(attempts), {
 			expirationTtl: authCodeValidInMinutes * 60,
 		})
 	}
 }
 
-export function clearAuthCode(env: Env, userId: string) {
+export function clearAuthCode(env: Env, emailKey: EmailKey) {
 	return Promise.all([
-		env.AuthCodesByUserId.delete(authCodeKey(userId)),
-		env.AuthCodesByUserId.delete(wrongAttemptsKey(userId)),
+		env.AuthCodesByUserId.delete(codeKey(emailKey)),
+		env.AuthCodesByUserId.delete(wrongAttemptsKey(emailKey)),
 	])
 }
