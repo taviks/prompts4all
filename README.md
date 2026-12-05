@@ -19,3 +19,7 @@ Requires Node 26 (see `.node-version`) and pnpm (the version is pinned in `packa
 - `pnpm run buildAndDeployProduction`: build and deploy the Cloudflare Worker (`wrangler.jsonc`).
 
 The pages are static files. The Worker answers `/api/*` and the analytics proxy (the two catch-all endpoints in `src/pages/api/` and `src/pages/pb-jam/`, with the code in `src/server/`), and unknown paths (404 page).
+
+## License
+
+The code and the prompts that were written for this site are under the [MIT License](LICENSE). A prompt that has a `source` came from that source and keeps the terms of that source.
