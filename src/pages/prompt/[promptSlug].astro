@@ -28,11 +28,13 @@ export async function getStaticPaths() {
 const { prompt } = Astro.props
 const category = categories.find((i) => i.slug === prompt.data.category)
 const promptText = getPromptText(prompt)
+const categoryName = category?.label.toLowerCase() ?? ''
+const article = /^[aeiou]/.test(categoryName) ? 'An' : 'A'
 ---
 
 <Root
-	title={`A ${category?.label.toLowerCase()} prompt: ${prompt.data.title}`}
-	description={`View this ${category?.label.toLowerCase()} prompt. Explore more prompts from our 100% free and growing collection of AI prompts.`}
+	title={`${article} ${categoryName} prompt: ${prompt.data.title}`}
+	description={`View this ${categoryName} prompt. Explore more prompts from our 100% free and growing collection of AI prompts.`}
 >
 	<div class="text-center mb-16 mt-12 max-w-[800px] mx-auto">
 		<h1 class="mb-6">{prompt.data.title}</h1>
