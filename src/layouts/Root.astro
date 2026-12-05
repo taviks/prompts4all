@@ -91,7 +91,7 @@ import AccountSignupCallout from '@components/AccountSignupCallout.svelte'
 			<slot />
 		</div>
 		<footer class="pt-32 max-w-[1200px] mx-auto">
-			{includeEmailSignup && <AccountSignupCallout client:only />}
+			{includeEmailSignup && <AccountSignupCallout client:only="svelte" />}
 			<section class="dashedTopBg py-32">
 				<div class="text-center mb-6">
 					<a

@@ -4,21 +4,22 @@ import { gfmHeadingId } from 'marked-gfm-heading-id'
 
 marked.use(mangle(), gfmHeadingId())
 
-export function wrapLinesInPTags(text: String) {
+export function wrapLinesInPTags(text: string) {
 	const lines = text.trim().split('\n')
 	const wrappedLines = lines.map((line) => `<p>${line.trim()}</p>`)
 	return wrappedLines.join('\n')
 }
 
-export function mdToHtml(md: String) {
-	return marked.parse(md)
+export function mdToHtml(md: string): string {
+	return marked.parse(md, { async: false })
 }
 
-export function getRandomInt(min: number, max: number): number {
-	// src: https://stackoverflow.com/a/1527820
-	min = Math.ceil(min)
-	max = Math.floor(max)
-	return Math.floor(Math.random() * (max - min + 1)) + min
+/**
+ * Gets the prompt text from a content collection entry.
+ * Uses the markdown body when `prompt` is omitted or set to 'body'.
+ */
+export function getPromptText(entry: { data: { prompt?: string }; body?: string }): string {
+	return !entry.data.prompt || entry.data.prompt === 'body' ? (entry.body ?? '') : entry.data.prompt
 }
 
 /**
@@ -46,7 +47,7 @@ export function safeTruncate(inputText: string, maxLength: number): string {
 	return truncatedText.slice(0, lastSpaceIndex) + '...'
 }
 
-export function getPromptWithMetadata(promptId: String) {
+export function getPromptWithMetadata(promptId: string) {
 	return fetch(`/api/prompt?promptId=${promptId}`, {
 		method: 'GET',
 	})
@@ -67,7 +68,7 @@ export function formatTimestamp(dSrc: number): string {
 
 	const d = new Date(dSrc)
 
-	const args = { dateStyle: 'long' }
+	const args: Intl.DateTimeFormatOptions = { dateStyle: 'long' }
 
 	// Update to hardcode the date to Pacific time (see https://github.com/angular-ui/bootstrap/issues/2628#issuecomment-286082783)
 	// const pacificTimezoneOffset = 480

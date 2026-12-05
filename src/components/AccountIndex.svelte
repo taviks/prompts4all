@@ -47,7 +47,7 @@
 					<a
 						href={`/prompt/${prompt.slug}/`}
 						class="block bg-gray-100/70 dark:bg-gray-800 p-6 hover:ring-1 hover:ring-blue-500 dark:hover:ring-blue-300"
-						rel="prefetch"
+						data-astro-prefetch
 					>
 						<div class="prose dark:prose-invert max-w-full prose-sm">
 							<h3 class="leading-tight">{prompt.data.title}</h3>

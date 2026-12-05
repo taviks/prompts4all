@@ -1,22 +1,33 @@
 ---
-export const prerender = true
 import Root from '@layouts/Root.astro'
 import { getCollection } from 'astro:content'
-import { mdToHtml } from '@src/utils.ts'
+import { mdToHtml, getPromptText } from '@src/utils.ts'
 import CopyBtn from '@components/CopyBtn.svelte'
 import ReactionUi from '@components/ReactionUi.svelte'
 import { categories } from '@src/constants.ts'
 
 export async function getStaticPaths() {
 	const prompts = await getCollection('prompt')
+
+	// Likes are stored by `id`, so two prompts with one id would share one like count.
+	const seenIds = new Map<string, string>()
+	for (const prompt of prompts) {
+		const other = seenIds.get(prompt.data.id)
+		if (other) {
+			throw new Error(`Prompts "${other}" and "${prompt.id}" have the same id (${prompt.data.id}).`)
+		}
+		seenIds.set(prompt.data.id, prompt.id)
+	}
+
 	return prompts.map((prompt) => ({
-		params: { promptSlug: prompt.slug },
+		params: { promptSlug: prompt.id },
 		props: { prompt },
 	}))
 }
 
 const { prompt } = Astro.props
 const category = categories.find((i) => i.slug === prompt.data.category)
+const promptText = getPromptText(prompt)
 ---
 
 <Root
@@ -43,9 +54,9 @@ const category = categories.find((i) => i.slug === prompt.data.category)
 				</div>
 			</div>
 			<div class="w-full">
-				<div class="bg-gray-100/70 dark:bg-gray-800 p-6 mb-3 relative">
-					<div class="prose dark:prose-invert max-w-full">
-						<Fragment set:html={mdToHtml(prompt.data.prompt)} />
+				<div class="bg-gray-100/70 dark:bg-gray-800 p-6 mb-3 relative overflow-hidden">
+					<div class="prose dark:prose-invert max-w-full break-words">
+						<Fragment set:html={mdToHtml(promptText)} />
 					</div>
 				</div>
 				<div class="flex justify-between">
@@ -63,7 +74,7 @@ const category = categories.find((i) => i.slug === prompt.data.category)
 					}
 					<CopyBtn
 						client:load
-						text={prompt.data.prompt}
+						text={promptText}
 						classes="ml-auto px-6 py-2 rounded bg-blue-200 hover:bg-blue-300 dark:text-gray-300 dark:bg-blue-700 dark:focus:ring-0 dark:focus:outline-none dark:hover:bg-blue-600 dark:focus:bg-blue-600"
 					/>
 				</div>

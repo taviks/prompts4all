@@ -62,7 +62,7 @@
 		</div>
 	</div>
 {:else if isUser}
-	<AccountIndex client:only />
+	<AccountIndex />
 {:else}
-	<Auth client:only />
+	<Auth />
 {/if}

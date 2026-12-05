@@ -1,0 +1,30 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "prompts4all",
+	"compatibility_date": "2026-11-23",
+	"compatibility_flags": ["nodejs_compat"],
+	// The site is served from www.prompts4all.com only.
+	// TEMPORARY: this is a Worker route in front of the old Cloudflare Pages project (the DNS record still
+	// points to prompts4all.pages.dev), so that removing the route puts the old site back. After a few days
+	// without problems, replace it with `{ "pattern": "www.prompts4all.com", "custom_domain": true }` and
+	// remove the www domain from the Pages project.
+	"routes": [{ "pattern": "www.prompts4all.com/*", "zone_name": "prompts4all.com" }],
+	"workers_dev": false,
+	"preview_urls": false,
+	"observability": { "enabled": true },
+	// All five bindings are the one "prompts4all" namespace. The key prefixes in `src/constants.ts`
+	// (`kvKeyPrefix`) keep the kinds of record apart.
+	"kv_namespaces": [
+		{ "binding": "Users", "id": "b384d77041ac4941b2753d0e43947898" },
+		{ "binding": "UserIdsByEmail", "id": "b384d77041ac4941b2753d0e43947898" },
+		{ "binding": "AuthCodesByUserId", "id": "b384d77041ac4941b2753d0e43947898" },
+		{ "binding": "AuthSessionsByUserId", "id": "b384d77041ac4941b2753d0e43947898" },
+		{ "binding": "Prompts", "id": "b384d77041ac4941b2753d0e43947898" },
+	],
+	// Sign-in codes: Cloudflare Email Service, sending as hello@prompts4all.com only. prompts4all.com is
+	// onboarded for sending (`wrangler email sending settings prompts4all.com`; records on
+	// cf-bounce.prompts4all.com). The domain receives no mail.
+	"send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["hello@prompts4all.com"] }],
+	// Per-visitor limit for the sign-in endpoints (see `limited()` in `src/server/utils.ts`).
+	"ratelimits": [{ "name": "LIMITER", "namespace_id": "7311", "simple": { "limit": 10, "period": 60 } }],
+}

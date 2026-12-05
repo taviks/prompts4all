@@ -1,5 +1,4 @@
 ---
-export const prerender = true
 import Root from '@layouts/Root.astro'
 import PromptCard from '@components/PromptCard.astro'
 import { getCollection } from 'astro:content'
@@ -25,7 +24,7 @@ function promptsCountInCategory(categorySlug: string) {
 					<a
 						href={`/category/${category.slug}/`}
 						class="bg-gray-100/70 dark:bg-gray-800 p-6 hover:ring-1 hover:ring-blue-500 dark:hover:ring-blue-300 text-center"
-						rel="prefetch"
+						data-astro-prefetch
 					>
 						<div class="prose dark:prose-invert">
 							<h3 class="leading-tight">{category.label}</h3>

@@ -1,14 +1,10 @@
-# https://developers.cloudflare.com/pages/platform/headers/#prevent-your-pagesdev-deployments-showing-in-search-results
-https://:prompts4all.pages.dev/*
-   x-robots-tag: noindex
-
 /*
    # Basic security headers
    # x-xss-protection: 1; mode=block
    # x-content-type-options: nosniff # disabling to try to get Plausible proxy working
 
    # Cache everything by default for 1 minute. In combination with prefetching (which we're
-   # doing via Astros "prefetch" package for any links with `rel="prefetch"`)
+   # doing via the Astro `prefetch` option for any links with `data-astro-prefetch`)
    # this helps make navigation fast.
    # We would do this just for HTML pages, but this doesn't seem possible
    cache-control: public, max-age=60, must-revalidate

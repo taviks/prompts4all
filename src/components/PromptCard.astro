@@ -1,17 +1,18 @@
 ---
 const { prompt } = Astro.props
-import { safeTruncate } from '@src/utils.ts'
+import { safeTruncate, getPromptText } from '@src/utils.ts'
+const promptText = getPromptText(prompt)
 import ReactionDisplayForCard from '@components/ReactionDisplayForCard.svelte'
 ---
 
 <a
-	href={`/prompt/${prompt.slug}/`}
+	href={`/prompt/${prompt.id}/`}
 	class="bg-gray-100/70 dark:bg-gray-800 p-6 hover:ring-1 hover:ring-blue-500 dark:hover:ring-blue-300 flex flex-col justify-between"
-	rel="prefetch"
+	data-astro-prefetch
 >
 	<div class="prose dark:prose-invert">
 		<h3 class="leading-tight">{prompt.data.title}</h3>
-		<div>{safeTruncate(prompt.data.prompt, 160)}</div>
+		<div>{safeTruncate(promptText, 160)}</div>
 	</div>
 	<div class="mt-6">
 		<ReactionDisplayForCard
