@@ -11,11 +11,11 @@
 
 ## Development
 
-Requires Node 24.
+Requires Node 26 (see `.node-version`) and pnpm (the version is pinned in `package.json`). Run `pnpm install` first.
 
-- `npm run develop`: local site and API at http://localhost:4321 (the API uses a local data store in `.wrangler/`). No email is sent locally; the sign-in code is printed in the terminal.
-- `npm run check`: type check.
-- `npm run build`, then `npm run preview`: run the production build locally.
-- `npm run buildAndDeployProduction`: build and deploy the Cloudflare Worker (`wrangler.jsonc`).
+- `pnpm run develop`: local site and API at http://localhost:4321 (the API uses a local data store in `.wrangler/`). No email is sent locally; the sign-in code is printed in the terminal.
+- `pnpm run check`: type check.
+- `pnpm run build`, then `pnpm run preview`: run the production build locally.
+- `pnpm run buildAndDeployProduction`: build and deploy the Cloudflare Worker (`wrangler.jsonc`).
 
-The pages are static files. The Worker in `src/worker.ts` answers `/api/*` (code in `src/server/`), the analytics proxy, and unknown paths (404 page).
+The pages are static files. The Worker answers `/api/*` and the analytics proxy (the two catch-all endpoints in `src/pages/api/` and `src/pages/pb-jam/`, with the code in `src/server/`), and unknown paths (404 page).

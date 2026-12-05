@@ -1,0 +1,4 @@
+# Install scripts allowed to run: esbuild (bundler binary) and workerd (local Workers runtime for wrangler dev).
+allowBuilds:
+   esbuild: true
+   workerd: true
