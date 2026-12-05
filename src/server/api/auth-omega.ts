@@ -63,8 +63,10 @@ export const verifyAuthCode: Handler = async (request, env, ctx) => {
 			env.Users.put(
 				kvKeyPrefix.Users + userId,
 				JSON.stringify({
-					lastAuthenticatedAt: timestamp,
 					...user,
+					// Until December 2026 `lastAuthenticatedAt` was written only at the first sign-in.
+					firstAuthenticatedAt: user.firstAuthenticatedAt ?? user.lastAuthenticatedAt ?? timestamp,
+					lastAuthenticatedAt: timestamp,
 				}),
 			),
 		)

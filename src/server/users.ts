@@ -25,7 +25,13 @@ export async function createUser(env: Env, email: string, now: number): Promise<
 	await Promise.all([
 		env.Users.put(
 			kvKeyPrefix.Users + userId,
-			JSON.stringify({ id: userId, email: lowerCaseEmail, createdAt: now, lastAuthenticatedAt: now }),
+			JSON.stringify({
+				id: userId,
+				email: lowerCaseEmail,
+				createdAt: now,
+				firstAuthenticatedAt: now,
+				lastAuthenticatedAt: now,
+			}),
 		),
 		env.UserIdsByEmail.put(kvKeyPrefix.UserIdsByEmail + lowerCaseEmail, userId),
 	])
