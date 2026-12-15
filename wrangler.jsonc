@@ -3,12 +3,8 @@
 	"name": "prompts4all",
 	"compatibility_date": "2026-11-23",
 	"compatibility_flags": ["nodejs_compat"],
-	// The site is served from www.prompts4all.com only.
-	// TEMPORARY: this is a Worker route in front of the old Cloudflare Pages project (the DNS record still
-	// points to prompts4all.pages.dev), so that removing the route puts the old site back. After a few days
-	// without problems, replace it with `{ "pattern": "www.prompts4all.com", "custom_domain": true }` and
-	// remove the www domain from the Pages project.
-	"routes": [{ "pattern": "www.prompts4all.com/*", "zone_name": "prompts4all.com" }],
+	// The site is served from www.prompts4all.com only. Cloudflare manages its DNS record.
+	"routes": [{ "pattern": "www.prompts4all.com", "custom_domain": true }],
 	"workers_dev": false,
 	"preview_urls": false,
 	"observability": { "enabled": true },
