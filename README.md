@@ -22,4 +22,4 @@ The pages are static files. The Worker answers `/api/*` and the analytics proxy 
 
 ## License
 
-The code and the prompts that were written for this site are under the [MIT License](LICENSE). A prompt that has a `source` came from that source and keeps the terms of that source.
+The code and the prompts that were written for this site are under the [MIT License](LICENSE). A prompt that has a `source` came from that source and keeps the terms of that source. A prompt that has only `inspiredBy` was written for this site from an idea in that post, and the link gives credit for the idea.

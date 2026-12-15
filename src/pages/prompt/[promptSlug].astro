@@ -63,14 +63,24 @@ const article = /^[aeiou]/.test(categoryName) ? 'An' : 'A'
 				</div>
 				<div class="flex justify-between">
 					{
-						prompt.data.source && (
-							<div class="text-sm">
-								<a
-									class="defaultTextLink dark:text-gray-200"
-									href={prompt.data.source}
-								>
-									Source
-								</a>
+						(prompt.data.source || prompt.data.inspiredBy) && (
+							<div class="text-sm space-x-4">
+								{prompt.data.source && (
+									<a
+										class="defaultTextLink dark:text-gray-200"
+										href={prompt.data.source}
+									>
+										Source
+									</a>
+								)}
+								{prompt.data.inspiredBy && (
+									<a
+										class="defaultTextLink dark:text-gray-200"
+										href={prompt.data.inspiredBy}
+									>
+										Inspired by
+									</a>
+								)}
 							</div>
 						)
 					}

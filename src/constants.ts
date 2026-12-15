@@ -28,6 +28,12 @@ export const categories = [
 			'Use “Agent Audit” prompts to examine the setup and the work of a coding agent: its instruction files, skills, tools, permissions, checks, sessions, and cost. Run a prompt in the agent, in the repository that you want to examine. Each audit reports what it found, with evidence, before it changes anything.',
 	},
 	{
+		slug: 'vocabulary',
+		label: 'Vocabulary',
+		overview:
+			'Use “Vocabulary” prompts to give the AI the exact words for what you want. A vague request such as “make it faster” or “make it look clean” gets a generic result. A named concept such as “backpressure” or “visual hierarchy” gets a specific one. Each prompt lists the terms for one area, with a short definition of each, and tells the AI to use only the terms that fit the task. Replace the part in {braces} with your own details. Read the lists yourself too: you can only ask for what you can name.',
+	},
+	{
 		slug: 'meta',
 		label: 'Meta',
 		overview: `Use "Meta" prompts when you want to instruct the AI on how to structure or present its responses, or to modify its behavior during the conversation. These prompts are ideal for situations where you need the AI to organize information in a specific format, such as tables or lists, or to reset its memory for a fresh start. Utilize these prompts to enhance the utility and effectiveness of the AI's output, ensuring that the information provided aligns with your requirements and preferences.`,

@@ -9,7 +9,9 @@ const promptCollection = defineCollection({
 		id: z.string(),
 		// dateAdded: z.string().datetime(),
 		dateAdded: z.string(),
+		// `source`: the prompt was copied from there. `inspiredBy`: the prompt was written for this site from an idea there.
 		source: z.string().optional(),
+		inspiredBy: z.url().optional(),
 		category: z.string(),
 		title: z.string(),
 		prompt: z.string().optional(),
